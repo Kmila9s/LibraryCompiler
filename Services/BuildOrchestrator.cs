@@ -189,7 +189,7 @@ public sealed class BuildOrchestrator
 
                 // Source has drifted from the cached artifact — drop the stale
                 // entry now so a parallel cancelled build doesn't see it again.
-                try { await _store.DeleteAsync(BlobKey(src), ct); } catch { }
+                await TryDeleteAsync(BlobKey(src), "stale", ct);
             }
         }
 
@@ -250,10 +250,11 @@ public sealed class BuildOrchestrator
             if (bytes == null) return null;
             return JsonSerializer.Deserialize<CompiledLibrary>(bytes, _jsonOpts);
         }
-        catch
+        catch (Exception e) when (e is not OperationCanceledException)
         {
             // Corrupt entry — drop it. Cold-build path will rewrite.
-            try { await _store.DeleteAsync(BlobKey(src), ct); } catch { }
+            System.Diagnostics.Trace.TraceWarning($"[LibraryCache] the cached '{BlobKey(src)}' could not be read ({e.GetType().Name}: {e.Message}); rebuilding it");
+            await TryDeleteAsync(BlobKey(src), "unreadable", ct);
             return null;
         }
     }
@@ -270,10 +271,20 @@ public sealed class BuildOrchestrator
             var bytes = JsonSerializer.SerializeToUtf8Bytes(lib, _jsonOpts);
             await _store.WriteAsync(BlobKey(lib), bytes, ct);
         }
-        catch
+        catch (Exception e) when (e is not OperationCanceledException)
         {
-            // Persistence is best-effort; never fail the build because
-            // the host's blob store complained.
+            // Persistence is best-effort; never fail the build because the host's blob store complained.
+            System.Diagnostics.Trace.TraceWarning($"[LibraryCache] '{BlobKey(lib)}' was not cached ({e.GetType().Name}: {e.Message}); the next build compiles it again");
+        }
+    }
+
+    /// <summary>Best-effort removal of a cache entry (<paramref name="why"/>: stale, unreadable); a failure is traced, never thrown.</summary>
+    private async Task TryDeleteAsync(string key, string why, CancellationToken ct)
+    {
+        try { await _store.DeleteAsync(key, ct); }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            System.Diagnostics.Trace.TraceWarning($"[LibraryCache] the {why} entry '{key}' could not be deleted ({e.GetType().Name}: {e.Message})");
         }
     }
 
