@@ -134,10 +134,11 @@ public sealed class LibraryBuilder
                 return ms.ToArray();
             }
         }
-        catch
+        catch (Exception e) when (e is not OperationCanceledException)
         {
-            // Host callback misbehaved — fall through to the embedded
-            // builtin so trimmed deployments still parse user code.
+            // Best effort: the host callback misbehaved — fall through to the embedded builtin so
+            // trimmed deployments still parse user code; the trace says which source and why.
+            System.Diagnostics.Trace.TraceWarning($"[LibraryBuilder] the host could not open library source '{source.SourceKey}' ({e.GetType().Name}: {e.Message}); using the embedded copy");
         }
 
         // 2. Embedded resource fallback for IEEE builtins.
