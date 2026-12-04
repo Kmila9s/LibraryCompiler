@@ -78,6 +78,28 @@ public sealed class LibraryResolver
             SourceKey:   "Builtins/IEEE/std_logic_signed.vhd",
             DependsOn:   new[] { "std_logic_1164" }));
 
+        // VHDL-2008 IEEE packages (C24a): evaluated with the same implementations as numeric_std.
+        Register(new LibrarySource(
+            LibraryName: "numeric_std_unsigned",
+            Vendor:      "IEEE",
+            SourceKey:   "Builtins/IEEE/numeric_std_unsigned.vhd",
+            DependsOn:   new[] { "std_logic_1164" }));
+        Register(new LibrarySource(
+            LibraryName: "numeric_bit",
+            Vendor:      "IEEE",
+            SourceKey:   "Builtins/IEEE/numeric_bit.vhd",
+            DependsOn:   Array.Empty<string>()));
+        Register(new LibrarySource(
+            LibraryName: "numeric_bit_unsigned",
+            Vendor:      "IEEE",
+            SourceKey:   "Builtins/IEEE/numeric_bit_unsigned.vhd",
+            DependsOn:   Array.Empty<string>()));
+        Register(new LibrarySource(
+            LibraryName: "std_logic_textio",
+            Vendor:      "IEEE",
+            SourceKey:   "Builtins/IEEE/std_logic_textio.vhd",
+            DependsOn:   Array.Empty<string>()));
+
         if (additionalSources != null)
             foreach (var s in additionalSources) Register(s);
     }
