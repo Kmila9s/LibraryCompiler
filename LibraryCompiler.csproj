@@ -38,6 +38,8 @@
        can still pass an OpenLibrarySource callback that reads from disk. -->
   <ItemGroup>
     <EmbeddedResource Include="Builtins/IEEE/*.vhd" />
+    <!-- IEEE 1076-2008 packages verbatim (GHDL 6 sources, Apache-2.0: Builtins/IEEE2008/LICENSE), read whole by the engine (C24b). -->
+    <EmbeddedResource Include="Builtins/IEEE2008/*.vhdl" />
   </ItemGroup>
 
 </Project>

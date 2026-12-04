@@ -59,6 +59,14 @@ public sealed class LibraryResolver
             SourceKey:   "Builtins/IEEE/math_real.vhd",
             DependsOn:   Array.Empty<string>()));
 
+        // IEEE.math_complex (VHDL-2008, C24b): the standard's own source, verbatim
+        // (Builtins/IEEE2008, Ieee2008Sources); the engine reads its body too.
+        Register(new LibrarySource(
+            LibraryName: "math_complex",
+            Vendor:      "IEEE",
+            SourceKey:   "Builtins/IEEE2008/math_complex.vhdl",
+            DependsOn:   new[] { "math_real" }));
+
         // Synopsys legacy packages still common in classroom material.
         // Each declares its own unsigned/signed types but ultimately layers
         // on std_logic_1164 for the bit-level encoding.

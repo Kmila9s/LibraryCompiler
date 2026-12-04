@@ -1,0 +1,35 @@
+namespace LibraryCompiler.Services;
+
+/// <summary>
+/// The IEEE 1076-2008 packages Kmila reads verbatim (C24b): the standard's own sources as GHDL 6 ships
+/// them (Apache-2.0, <c>Builtins/IEEE2008/LICENSE</c>), embedded in this assembly. The engine reads each
+/// package's declaration and body like a package of the design when a design uses it, so its
+/// subprograms run as written instead of through a re-implementation.
+/// </summary>
+public static class Ieee2008Sources
+{
+    // Package → its declaration and body files.
+    private static readonly Dictionary<string, string[]> Files = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["math_real"] = ["math_real.vhdl", "math_real-body.vhdl"],
+        ["math_complex"] = ["math_complex.vhdl", "math_complex-body.vhdl"],
+    };
+
+    /// <summary>The packages read verbatim.</summary>
+    public static IEnumerable<string> Packages => Files.Keys;
+
+    /// <summary>The declaration and body texts of <paramref name="package"/>, each with the resource name it came from.</summary>
+    /// <exception cref="InvalidOperationException">A file of the package is missing from the assembly (a build without its resources).</exception>
+    public static IEnumerable<(string File, string Text)> Texts(string package)
+    {
+        var asm = typeof(Ieee2008Sources).Assembly;
+        foreach (var file in Files.TryGetValue(package, out var files) ? files : [])
+        {
+            string? resource = asm.GetManifestResourceNames().FirstOrDefault(n => n.EndsWith("IEEE2008." + file, StringComparison.OrdinalIgnoreCase));
+            using var stream = (resource is null ? null : asm.GetManifestResourceStream(resource))
+                ?? throw new InvalidOperationException($"the IEEE 2008 source \"{file}\" of package ieee.{package} is not embedded in LibraryCompiler (rebuild it with Builtins/IEEE2008)");
+            using var reader = new StreamReader(stream);
+            yield return ($"ieee/{file}", reader.ReadToEnd());
+        }
+    }
+}
