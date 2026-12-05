@@ -8,17 +8,24 @@ namespace LibraryCompiler.Services;
 /// </summary>
 public static class Ieee2008Sources
 {
-    // Package → its declaration and body files.
+    // Package → its files, the packages it needs first (their files, in order) included: fixed_pkg is an
+    // instance of fixed_generic_pkg, whose body uses math_real and the types of fixed_float_types.
     private static readonly Dictionary<string, string[]> Files = new(StringComparer.OrdinalIgnoreCase)
     {
         ["math_real"] = ["math_real.vhdl", "math_real-body.vhdl"],
-        ["math_complex"] = ["math_complex.vhdl", "math_complex-body.vhdl"],
+        ["math_complex"] = ["math_real.vhdl", "math_real-body.vhdl", "math_complex.vhdl", "math_complex-body.vhdl"],
+        ["fixed_float_types"] = ["fixed_float_types.vhdl"],
+        ["fixed_pkg"] = ["math_real.vhdl", "math_real-body.vhdl", "fixed_float_types.vhdl",
+                         "fixed_generic_pkg.vhdl", "fixed_generic_pkg-body.vhdl", "fixed_pkg.vhdl"],
+        ["float_pkg"] = ["math_real.vhdl", "math_real-body.vhdl", "fixed_float_types.vhdl",
+                         "fixed_generic_pkg.vhdl", "fixed_generic_pkg-body.vhdl", "fixed_pkg.vhdl",
+                         "float_generic_pkg.vhdl", "float_generic_pkg-body.vhdl", "float_pkg.vhdl"],
     };
 
     /// <summary>The packages read verbatim.</summary>
     public static IEnumerable<string> Packages => Files.Keys;
 
-    /// <summary>The declaration and body texts of <paramref name="package"/>, each with the resource name it came from.</summary>
+    /// <summary>The texts of <paramref name="package"/> and of the packages it needs, in order, each with the resource name it came from.</summary>
     /// <exception cref="InvalidOperationException">A file of the package is missing from the assembly (a build without its resources).</exception>
     public static IEnumerable<(string File, string Text)> Texts(string package)
     {
