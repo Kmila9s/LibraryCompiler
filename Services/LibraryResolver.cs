@@ -67,6 +67,24 @@ public sealed class LibraryResolver
             SourceKey:   "Builtins/IEEE2008/math_complex.vhdl",
             DependsOn:   new[] { "math_real" }));
 
+        // IEEE fixed_pkg / float_pkg (VHDL-2008, C24b): instances of generic packages; the names they
+        // declare are the generic package's (the engine reads the sources whole, Ieee2008Sources).
+        Register(new LibrarySource(
+            LibraryName: "fixed_float_types",
+            Vendor:      "IEEE",
+            SourceKey:   "Builtins/IEEE2008/fixed_float_types.vhdl",
+            DependsOn:   Array.Empty<string>()));
+        Register(new LibrarySource(
+            LibraryName: "fixed_pkg",
+            Vendor:      "IEEE",
+            SourceKey:   "Builtins/IEEE2008/fixed_generic_pkg.vhdl",
+            DependsOn:   new[] { "std_logic_1164", "numeric_std", "math_real", "fixed_float_types" }));
+        Register(new LibrarySource(
+            LibraryName: "float_pkg",
+            Vendor:      "IEEE",
+            SourceKey:   "Builtins/IEEE2008/float_generic_pkg.vhdl",
+            DependsOn:   new[] { "std_logic_1164", "numeric_std", "math_real", "fixed_float_types", "fixed_pkg" }));
+
         // Synopsys legacy packages still common in classroom material.
         // Each declares its own unsigned/signed types but ultimately layers
         // on std_logic_1164 for the bit-level encoding.
