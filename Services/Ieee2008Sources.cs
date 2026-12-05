@@ -29,14 +29,20 @@ public static class Ieee2008Sources
     /// <exception cref="InvalidOperationException">A file of the package is missing from the assembly (a build without its resources).</exception>
     public static IEnumerable<(string File, string Text)> Texts(string package)
     {
-        var asm = typeof(Ieee2008Sources).Assembly;
         foreach (var file in Files.TryGetValue(package, out var files) ? files : [])
-        {
-            string? resource = asm.GetManifestResourceNames().FirstOrDefault(n => n.EndsWith("IEEE2008." + file, StringComparison.OrdinalIgnoreCase));
-            using var stream = (resource is null ? null : asm.GetManifestResourceStream(resource))
-                ?? throw new InvalidOperationException($"the IEEE 2008 source \"{file}\" of package ieee.{package} is not embedded in LibraryCompiler (rebuild it with Builtins/IEEE2008)");
-            using var reader = new StreamReader(stream);
-            yield return ($"ieee/{file}", reader.ReadToEnd());
-        }
+            yield return ($"ieee/{file}", Text(file, package));
     }
+
+    // The embedded sources never change: each is read from the assembly once.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> Read = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Lazy<string[]> Resources = new(() => typeof(Ieee2008Sources).Assembly.GetManifestResourceNames());
+
+    private static string Text(string file, string package) => Read.GetOrAdd(file, f =>
+    {
+        string? resource = Resources.Value.FirstOrDefault(n => n.EndsWith("IEEE2008." + f, StringComparison.OrdinalIgnoreCase));
+        using var stream = (resource is null ? null : typeof(Ieee2008Sources).Assembly.GetManifestResourceStream(resource))
+            ?? throw new InvalidOperationException($"the IEEE 2008 source \"{f}\" of package ieee.{package} is not embedded in LibraryCompiler (rebuild it with Builtins/IEEE2008)");
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    });
 }
