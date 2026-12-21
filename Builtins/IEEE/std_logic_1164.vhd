@@ -24,8 +24,8 @@ package std_logic_1164 is
     -- Multivalue scalar logic.
     type std_ulogic is ('U', 'X', '0', '1', 'Z', 'W', 'L', 'H', '-');
 
-    -- IEEE 1164 resolution function (the simulator applies its table,
-    -- Interpreter.Models.StdLogic.Resolve, to every resolved signal).
+    -- IEEE 1164 resolution function (the simulator resolves every resolved signal
+    -- with the design's logic system, Interpreter.Vhdl.Semantics.Std1164).
     type std_ulogic_vector is array (natural range <>) of std_ulogic;
     function resolved (s : std_ulogic_vector) return std_ulogic;
 
